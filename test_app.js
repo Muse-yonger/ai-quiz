@@ -96,7 +96,12 @@ async function main() {
     check('总分0', document.getElementById('score-total').textContent === '0');
     check('全部错误标记', document.querySelectorAll('#review-list .verdict.no').length === 20);
     check('正确答案高亮(选择)', document.querySelectorAll('#review-list .opt.solved.correct-opt').length === 10);
-    check('填空显示正确答案', document.querySelectorAll('#review-list .ans-line b').length === 10);
+    check('填空正确答案填入空白', document.querySelectorAll('#review-list .fill-ans').length === 10);
+    check('填空显示错误作答', document.querySelectorAll('#review-list .user-wrong-text').length === 10);
+    // 验证答案真的连成了完整句子: 正确答案应出现在题干的空白位置
+    const firstFillStem = document.querySelectorAll('#review-list .q-stem')[10];
+    check('完整句子含答案', firstFillStem.textContent.indexOf(
+      document.querySelectorAll('#review-list .fill-ans')[0].textContent) !== -1);
     document.getElementById('filter-wrong').click();
     check('错题过滤20条', document.querySelectorAll('#review-list .review-item').length === 20);
     document.getElementById('filter-all').click();

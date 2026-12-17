@@ -159,9 +159,11 @@
   .mark { font-size: 12px; font-weight: 800; flex: none; margin-top: 2px; }
   .mark.ok { color: var(--green); }
   .mark.no { color: var(--red); }
-  .ans-line { margin-top: 10px; font-size: 14px; background: #f7f9fe; border-radius: 8px; padding: 8px 12px; }
-  .ans-line b { color: var(--green); }
-  .ans-line .user-wrong-text { color: var(--red); text-decoration: line-through; }
+  .fill-ans {
+    color: var(--green); font-weight: 700;
+    border-bottom: 2px solid #86d3a3; padding: 0 3px; margin: 0 3px;
+  }
+  .user-wrong-text { color: var(--red); font-size: 13px; font-weight: 400; margin-left: 6px; text-decoration: line-through; }
 
   /* ---------- 弹窗 ---------- */
   .modal-mask {
@@ -578,45 +580,31 @@
         (q.correct ? '✓ 回答正确' : '✗ 回答错误') +
         ' · 填空题 第 ' + (qi + 1) + ' 题（题库 #' + q.id + '）';
 
+      // 题干: 正确答案直接填回空白处, 连成完整句子
       const stem = document.createElement('div');
       stem.className = 'q-stem';
+      let bi2 = 0;
       q.parts.forEach((p) => {
         if (p[0] === 't') {
           stem.appendChild(document.createTextNode(p[1]));
+        } else {
+          const r = q.results[bi2];
+          const ansSpan = document.createElement('span');
+          ansSpan.className = 'fill-ans';
+          ansSpan.textContent = r.answer;
+          stem.appendChild(ansSpan);
+          if (!r.correct) {
+            const w = document.createElement('span');
+            w.className = 'user-wrong-text';
+            w.textContent = '（你的答案：' + (r.user || '未作答') + '）';
+            stem.appendChild(w);
+          }
+          bi2++;
         }
       });
 
-      const ansLine = document.createElement('div');
-      ansLine.className = 'ans-line';
-      const wrongs = q.results.filter((r) => !r.correct);
-      if (q.correct) {
-        ansLine.appendChild(document.createTextNode('你的答案：'));
-        const b = document.createElement('b');
-        b.textContent = q.results.map((r) => r.answer).join('、');
-        ansLine.appendChild(b);
-      } else {
-        q.results.forEach((r, ri) => {
-          if (ri > 0) ansLine.appendChild(document.createTextNode('　'));
-          if (r.correct) {
-            const ok = document.createElement('b');
-            ok.textContent = '“' + (r.user || '（空）') + '” ✓';
-            ansLine.appendChild(ok);
-          } else {
-            const w = document.createElement('span');
-            w.className = 'user-wrong-text';
-            w.textContent = '“' + (r.user || '（未作答）') + '”';
-            ansLine.appendChild(w);
-            ansLine.appendChild(document.createTextNode(' → 正确答案：'));
-            const b = document.createElement('b');
-            b.textContent = r.answer;
-            ansLine.appendChild(b);
-          }
-        });
-      }
-
       item.appendChild(verdict);
       item.appendChild(stem);
-      item.appendChild(ansLine);
       list.appendChild(item);
     });
   }
